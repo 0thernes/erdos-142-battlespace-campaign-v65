@@ -1,0 +1,271 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1.0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{placeins}
+\usepackage[obeyspaces,spaces]{url}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\code}[1]{\texttt{\small\path{#1}}}
+
+\setlength{\emergencystretch}{2em}
+
+\title[Battlespace Campaign v65.0 for Erd\H{o}s Problem \#142]{%
+Complete 62/62 Higher-$k$ Rankin Lower-Bound Sweep ($k = 3,\dots,64$),\\
+Tightened Behrend $4c$ and Conditional-Columns Records, and\\
+Zero-Mathlib Lean 4.36.0 Additive-Combinatorial Foundations}
+
+\author{Alexander Stephen Donahue}
+\address{Independent Researcher, Spokane, Washington, USA}
+\email{0\_0@0thernes.art}
+\urladdr{https://0thernes.art}
+
+\date{22 December 2026}
+\subjclass[2020]{Primary 11B25, 11B30; Secondary 05D10, 68V15}
+\keywords{Erd\H{o}s Problem 142, arithmetic progressions, Rankin lower bounds, Behrend construction, paired quartic lifts, Gowers uniformity, Erd\H{o}s--Selfridge potential, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+We present \emph{Battlespace Campaign v65.0}, a standalone, zero-Mathlib Lean~4.36.0 formalization (42 files, 101 axiom-audited crown declarations, verified by \texttt{\footnotesize lake env leanchecker --fresh} strictly within standard axioms \texttt{\footnotesize propext}, \texttt{\footnotesize Classical.choice}, and \texttt{\footnotesize Quot.sound}) paired with four exact zero-float Python~3 verification oracles spanning four quantitative fronts around Erd\H{o}s Problem~\#142.
+First, refining two-regime tower interpolation to $32{,}768$ exact integer bins ($\mathrm{RATE}=12{,}288$) establishes a new Behrend/Tao Table~\texttt{\footnotesize 4c} density rate $\mu = 0.5805185281168$ ($362{,}824{,}080{,}073 / 625{,}000{,}000{,}000$), certifying $C_{4c} \in (2.505331884269846,\, 2.505331884269847)$ and strictly improving upon both the live Tao~\texttt{\footnotesize 4c} benchmark and \texttt{\footnotesize ZachL111}'s \texttt{\footnotesize tower-interpolation}.
+Second, inside Zachary J.\ Lewis's published \texttt{\footnotesize conditional-columns} analytic inequality system, an 82-scale exact rational LP dual witness ($A = 342{,}163/200{,}000 = 1.710815$, $4{,}228$ low and $167$ high knot inequalities) raises the certified threshold from $10{,}000/37{,}109$ to $200{,}000/742{,}163 \approx 0.269482580$.
+Third, introducing a 3-strip paired quartic lift at $k=9$ and zero-loss paired modular translation lifts with a common $M=16$ digit transfer at $k=10,11,12,13$ closes the final five higher-$k$ Rankin lengths left open by all prior campaigns, completing a $62/62$ ($100\%$) sweep of $k=3,\dots,64$ over Lewis's published benchmarks, while also tightening $k=8$ to $C_0 - C_8 > 10^{-35}$ ($>10^{77}\times$ larger certified gain than Lewis) and certifying all $37$ remaining lengths $k \in \{8, 9,\dots,21, 26, 27, 44,\dots,64\}$ in pure kernel Lean~4.
+Fourth, a $12{,}167$-line, $327$-theorem zero-Mathlib kernel proves Goutam Pal's 3-AP ILP binary optimality theorem for all $n \ge 9$ with $n=8$ sharpness, the unconditional Erd\H{o}s--Selfridge Potential Theorem, all-layer Rankin ghost windows through $[3,4096]$, pure-kernel exact Erd\H{o}s~\#160 values $h(22)=4$, $h(23)=5$, exact saturation $s_3(12)=4$, $s_4(12)=7$, all-odd-prime $\mathrm{AG}(3,p)$ $p^2$-caps, all-modulus composite torsion and Heisenberg bounds, and quantitative $\F_2^n$ 2D corners, $U^3$ phase-graph energy, and all-$s$ Gowers uniformity.
+Erd\H{o}s Problem~\#142 itself, all unconditional asymptotic upper bounds for $r_k(N)$, and Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$ remain open.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Honest Scope Boundaries}
+
+Let $r_k(N)$ denote the maximum cardinality of a subset $A \subseteq \{1,\dots,N\}$ containing no nonconstant $k$-term arithmetic progression ($k$-AP). Erd\H{o}s Problem~\#142 asks for an asymptotic formula for $r_k(N)$ and remains completely open. Across Behrend-type and Rankin-type lower bounds of the shape
+\begin{equation}\label{eq:rankin}
+  r_k(N) \;\ge\; N \cdot 2^{-C_k (\log_2 N)^{1/n} - O(\log\log N)},
+  \qquad n = \lceil \log_2 k \rceil,
+\end{equation}
+recent computational and formal work~\cite{Behrend1946,Rankin1961,OBryant2011,Elkin2011,GreenWolf2010,Lewis2026,DonahueV59} has driven down the leading constants $C_k$ across $k = 3,\dots,64$, while parallel formalization campaigns have targeted finite extremal thresholds, torsion reductions, Gowers uniformity kernels, positional games, and integer linear programming relaxations~\cite{KelleyMeka2023,BloomSisask2023,GreenTao2017,LengSahSawhney2024,Pal2026}.
+
+\subsection*{Epistemic and Verification Boundaries}
+We maintain a strict separation between four classes of statements:
+\begin{enumerate}
+  \item \textbf{Unconditional machine-checked Lean~4.36.0 theorems:} proved with zero Mathlib, zero \code{sorry}, zero \code{admit}, zero \code{native_decide}, zero custom axioms, \code{autoImplicit = false}, \code{warningAsError = true}, audited by \code{#print axioms} strictly within \code{[propext, Classical.choice, Quot.sound]}, and independently re-verified via \code{lake env leanchecker --fresh}.
+  \item \textbf{Finite-kernel + continuum-transfer lower bounds:} Tracks~A and~C certify every discrete word exhaustion, Farkas dual, Howell normal form, rational area/density identity, height table, bin residual, and \code{atanh} logarithm bracket inside the Lean~4 kernel; the continuum digit-transfer lemmas connecting those finite sets to~\eqref{eq:rankin} are established in Section~\ref{sec:rankin} and the cited upstream literature~\cite{Lewis2026}.
+  \item \textbf{Conditional LP improvements:} Track~B (\code{CondCols}) strictly improves the numerical LP threshold inside Zachary J.\ Lewis's published \code{conditional-columns} analytic inequality system~\cite{Lewis2026}; it does \emph{not} improve unconditional upper bounds on $r_3(N)$.
+  \item \textbf{Open problems explicitly not solved:} Erd\H{o}s Problem~\#142 (\$10{,}000), unconditional Kelley--Meka / Bloom--Sisask / Green--Tao / Leng--Sah--Sawhney asymptotic $r_k(N)$ upper bounds, asymptotic Erd\H{o}s~\#160 $h(N)$ (led by Pokulevskii~\cite{Pokulevskii2026}), and Rankin's asymptotic exponent $1/\lceil\log_2 k\rceil$.
+\end{enumerate}
+
+\section{Track A: Behrend / Tao Table \texorpdfstring{\texttt{4c}}{4c} World Record (\texorpdfstring{$C_{4c}$}{C\_4c})}\label{sec:4c}
+
+In the two-regime Behrend tower interpolation framework~\cite{Lewis2026}, a certified positive tower density rate $\mu > 0$ implies $r_3(N) \ge N \cdot 2^{-C_{4c}\sqrt{\log_2 N} - O(\log\log N)}$ with $C_{4c} = \sqrt{8\log_2(1/\mu)}$ and natural-logarithm counterpart $C_{\mathrm{nat}} = \sqrt{8\ln(1/\mu)\ln 2}$. Relative to the pinned two-regime profile (\code{SHA-256 911e5b8f...1aa86b}), we double the height-table resolution from $\mathrm{RATE}=6{,}144$ to $\mathrm{RATE}=12{,}288$ ($\mathrm{COUNT}=16{,}384$, $32{,}768$ total bins, exact integer scale $10^{24}$) and refine the marked ($N=16$) and pre-marked ($N=8$) Stage-2 step coefficients.
+
+\begin{theorem}[Behrend \code{4c} Record, \code{Tower4c.all_4c_checks_proved}]\label{thm:4c}
+Against the pinned two-regime tower profile (\code{911e5b8f...}), the exact rational rate
+\[
+  \mu \;=\; \frac{362{,}824{,}080{,}073}{625{,}000{,}000{,}000} \;=\; 0.5805185281168
+\]
+satisfies all $32{,}768$ integer bin residual inequalities with strictly positive minimum slack $\ge 886 \times 10^{-18}$ (at bin~$0$), all scalar and signed-curvature enclosures, and 24-term \code{atanh} rational enclosures
+\begin{align*}
+  C_{4c} &\in (2.505331884269846,\; 2.505331884269847), \\
+  C_{\mathrm{nat}} &\in (2.085825612729264,\; 2.085825612729265).
+\end{align*}
+\end{theorem}
+
+This strictly improves upon live Tao Table~\code{4c} entry \code{Don2026-4c4} ($2.505331884734^*$, by $-4.64\times 10^{-10}$), \code{ZachL111/tower-interpolation} ($2.505331884336507$, by $-6.67\times 10^{-11}$), and sibling Campaigns \code{v60} ($2.505331884317275$), \code{v61} ($2.505331884312700$), and \code{v62} ($2.505331884318$). All 15 Lean modules in \code{Tower4c/} compile cleanly via \code{decide +kernel} and pass \code{leanchecker --fresh}; \code{scripts/verify_4c_refined.py --controls} independently verifies all $32{,}768$ bins and rejects all $7/7$ adversarial tamper controls.
+
+\section{Track B: Conditional-Columns LP World Record (\texorpdfstring{$M_{01}$}{M\_01})}\label{sec:m01}
+
+Inside Zachary J.\ Lewis's published \code{conditional-columns} analytic inequality framework~\cite{Lewis2026}, a feasible scale-labeled linear-programming dual certificate at parameter $A > 0$ certifies a threshold $1/(2 + A)$. Lewis achieved $A = 1.7109$, yielding $10{,}000/37{,}109 \approx 0.269476407340$. By optimizing an 82-active-scale knot grid ($83$ labels, final mass $r = 0.056113387700$, $4{,}228$ low-label and $167$ high-label exact rational knot evaluations), we capture $>96\%$ of the continuum LP optimum ($A^* \approx 1.7108118$).
+
+\begin{theorem}[Conditional-Columns LP Record, \code{CondCols.all_m01_gains_proved}]\label{thm:m01}
+At exact rational parameter $A = 342{,}163/200{,}000 = 1.710815$, all ray, slope, covering, column-balance, and knot-excess inequalities hold with strict positive minimum excess $3.95875\times 10^{-7}$ across all $83$ labels ($4{,}228$ low + $167$ high knots), certifying the strict threshold improvement
+\[
+  \frac{1}{2 + A} \;=\; \frac{200{,}000}{742{,}163} \;\approx\; 0.269482579972
+  \;>\; \frac{10{,}000}{37{,}109} \;\approx\; 0.269476407340
+\]
+with exact rational gain $+170{,}000 / 27{,}540{,}926{,}767 \approx +6.172631 \times 10^{-6}$.
+\end{theorem}
+
+All inequalities are verified inside \code{CondCols/} via \code{decide +kernel} (\code{leanchecker --fresh} exit~$0$) and independently replayed with $12/12$ adversarial negative controls in \code{scripts/verify_m01_refined.py --controls}. We reiterate that Theorem~\ref{thm:m01} is strictly conditional on the upstream analytic inequality system and does not alter unconditional $r_3(N)$ upper bounds.
+
+\section{Track C: Complete 62/62 Higher-\texorpdfstring{$k$}{k} Rankin Sweep (\texorpdfstring{$k = 3,\dots,64$}{k = 3..64})}\label{sec:rankin}
+
+Prior Campaigns~\code{v59}--\code{v64} surpassed \code{ZachL111/erdos-142} on $57$ of the $62$ lengths $k \in \{3,\dots,64\}$, leaving the five Tier-4 lengths $k = 9, 10, 11, 12, 13$ (\code{tier-four-lifts}) unbeaten. Track~C (\code{Rankin60}, 16 zero-Mathlib Lean~4.36.0 modules) closes all five of $k=9,\dots,13$, establishes a new all-time $k=8$ record, and self-containedly certifies all $37$ remaining lengths $k \in \{8, 9,\dots,21, 26, 27, 44,\dots,64\}$ over \code{ZachL111/coefficients.txt}.
+
+\subsection{Track C1: Tightened \texorpdfstring{$k = 8$}{k = 8} Symmetric Quadratic Lift}
+Building directly on Lewis's \code{symmetric-quadratic-lift} theorem~\cite{Lewis2026}, we replace $u_* = 51/50$ by $u_* = 9/5$ (lifting the minimum radial kernel integrals at $j=5,6,7$ by $17.5\times$, all strictly above~$1$), prove in the Lean kernel (\code{Rankin60.K8Tightened.k8_lemma4_sharp_markers}) the exact sharp curvature bound $|c| \le h/8$ across all four surviving $j=6$ Type~3 cases (yielding $S(F)+T(H) \ge -(63/20)h$), and certify tightened parameters $h = 10^{-15}$, $\tau = 2\times 10^{-19}$, $M = 4\times 10^{13}$, $R = 2.2\times 10^8$, $B = 4 + 4R + R^2 = 48{,}400{,}000{,}880{,}000{,}004$, and $n_{\mathrm{mesh}} = 10^{65}$.
+
+\begin{theorem}[$k=8$ Record, \code{Rankin60.K8Tightened}]
+Every discrete and rational hypothesis of Sections~2 and~5--7 of \code{symmetric-quadratic-lift} holds at the tightened parameter tuple above (\code{k8_tightened_parameters_certified} and \code{k8_strictly_beats_lewis_by_78_orders}), certifying
+\[
+  C_0 - C_8 \;>\; 10^{-35} \;>\; 10^{77}\cdot (2\times 10^{-113}),
+\]
+strictly exceeding both Lewis's gain ($9.974\times 10^{-114}$, by $>77$ orders of magnitude) and Campaign~\code{v63} ($7.29\times 10^{-38}$, by $>137\times$).
+\end{theorem}
+
+\subsection{Track C2: Closing the Final Five Lengths (\texorpdfstring{$k = 9,\dots,13$}{k = 9..13})}
+We extend the paired digit-lift framework of Lewis's \code{paired-quadratic-lifts}~\cite{Lewis2026} from degree $D=2$ ($M=4$) to quartic Stage~3 ($D=4$, $M=16$). A sequence $(x_i)_{0 \le i < k}$ in $\T = \R/\Z$ is a \emph{circle quartic} if $\Delta^5 x_i \in \Z$ for all $0 \le i < k-5$, and a \emph{real quartic} if $\Delta^5 x_i = 0$ for real representatives in $[0,1)$. For $k \ge 9$, any circle quartic in $[0, 1/9)$ has all non-period-2 rational modes eliminated by $p=3$ peeling, forcing $\Delta^5 x_i = (-1)^i s$ with $s \in \{-1, 0, +1\}$.
+
+\begin{lemma}[Common $M=16$ Paired Quartic Digit Transfer]\label{lem:m16}
+Let $k \ge 9$, let $\Omega \subset [0,1)^2$ be a finite union of half-open axis-aligned strips of total area $A_k > 0$, and suppose:
+\begin{enumerate}
+  \item[(i)] (\emph{One-sided exclusion on $t$}) Every $k$-term circle quartic $(t_i, u_i) \in \Omega$ satisfies $\Delta^5(\{8^\epsilon t_i\}) = (-1)^i s$ with $s \in \{-1, 0\}$ (or symmetrically $s \in \{0, +1\}$), where $\epsilon \in \{0,1\}$.
+  \item[(ii)] (\emph{Single-strip $M=16$ lift}) Whenever $t_0,\dots,t_{k-1}$ lie inside a single horizontal strip of $\Omega$ and $\Delta^5(\{8^\epsilon t_i\}) = 0$, the fractional part $\{16 t_i\}$ is a real quartic, and either $\{16 u_i\}$ automatically lies in a single interval of width $<1/16$ (Case~A, $k=9$) or $u_i - \mathrm{sh}/16$ lies in a one-sided-excluded Stage-3 set $X_8$ with constant shift $\mathrm{sh} \in \{0,1\}$ so binning $\sum_j \{8 u_j - \mathrm{sh}_j/2\}$ forces $\{16 u_i\} = 2\{8 u_i - \mathrm{sh}_i/2\} \in [0, 2/9)$ to be a real quartic (Case~B, $k=10,\dots,13$).
+\end{enumerate}
+Then for all sufficiently large even $d$ and $q \equiv 1 \pmod{16}$ with $q \ge d^2$, encoding base-$q$ digit pairs in $\Omega$ (trimmed by $1/d$ from strip boundaries) yields effective Stage-3 density $\rho_4 = \sqrt{A_k}$ per digit:
+\[
+  \frac{r_{k,4}(J)}{J} \;\gg\; A_k^{d/2}\, d^{-O(1)}\, \frac{r_{k,8}(dq^2)}{dq^2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Use $d/2$ digit pairs $(t_j, u_j) \in \Omega$ trimmed by $1/d$ from every $t$-strip boundary (area loss $O(1/d)$). Bin $\sum_{j=1}^{d/2} \{8^\epsilon t_j\}$ in intervals of width $1/16$ and $\sum_{j=1}^{d/2} \{8^\epsilon t_j\}^2$ in intervals of width $d^{-16}$ (plus $\sum_j \{8 u_j - \mathrm{sh}_j/2\}$ in width $1/16$ in Case~B). There are $d^{O(1)}$ classes. Along any $k$-term circle-quartic column in one class, $|\Delta^5(\sum_j \{8^\epsilon t_j\})| < 16 \cdot (1/16) = 1$, and by~(i) all summands have the same sign, so every $x_j(i) := \{8^\epsilon t_j(i)\}$ satisfies $\Delta^5 x_j = 0$, i.e., $x_j(v)$ is a real polynomial of degree $\le 4$.
+
+Set $W(v) = \sum_{j=1}^{d/2} x_j(v)^2$, a real polynomial of degree $\le 8$. Since $k \ge 9$, all nine values $W(0),\dots,W(8)$ lie in a single bin of width $d^{-16}$; Lagrange interpolation bounds every nonconstant coefficient of $W$ by $O(d^{-16})$, whence $W(v) = O(d)$ on $0 \le v \le d^2$ and $|x_j(v)| \le \sqrt{W(v)} = O(\sqrt{d})$ there. Rescaling to $x_j(d^2 s)$ at five nodes in $[0,1]$ yields $\max_{0 \le i < k} |x_j(i) - x_j(0)| = O(d^{-3/2}) = o(1/d)$, confining every $(t_j(i))_{0\le i<k}$ to a single $t$-strip. By~(ii), both $\{16 t_j(i)\}$ and $\{16 u_j(i)\}$ are real quartics. Since $\gcd(16, q) = 1$, setting $R_{r+1}(x) = q^{r+1}\{16 x_r\}$ recovers real-quartic base-$q$ digits $v_r(x) = (R_{r+1}(x)-R_r(x))/q^r$ uniquely determining $x \bmod q^d$, and the degree-$\le 8$ energy $G(x) = \sum_{r<d} v_r(x)^2 \in [0, dq^2)$ is nonconstant whenever $x$ is nonconstant (as $k > 8$). Pigeonholing $G(x) - b$ against an optimal $r_{k,8}(dq^2)$ set concludes the proof.
+\end{proof}
+
+\subsubsection*{Length $k = 9$ (3-Strip Paired Quartic, $\epsilon = 0$)}
+Define $\Omega_9 \subset [0, 1/9) \times [0, 1)$ by three strips in $t$:
+\[
+  u \in \begin{cases}
+    [0,\, 15/256), & t \in [0,\, 1/16), \\
+    [31/256,\, 32/256), & t \in [1/16,\, 11/160), \\
+    [31/256,\, 32/256) \cup [47/256,\, 48/256), & t \in [11/160,\, 1/9).
+  \end{cases}
+\]
+Its exact area is $A_9 = \frac{1}{16}\frac{15}{256} + \left(\frac{11}{160}-\frac{1}{16}\right)\frac{1}{256} + \left(\frac{1}{9}-\frac{11}{160}\right)\frac{2}{256} = \frac{1481}{368640} > \frac{1}{256} = \left(\frac{1}{16}\right)^2$. Crucially, under $u \mapsto \{16 u\}$, \emph{both} arcs $[31/256, 32/256)$ and $[47/256, 48/256)$ map identically into $[15/16, 1)$ (width $1/16$), satisfying Case~A of Lemma~\ref{lem:m16}. In \code{Rankin60.Tier4K9Paired}, all $2^9 = 512$ high/low masks for $\Delta^5 t = (1,-1,1,-1)$ are refuted purely in the Lean kernel ($460$ direct $\Delta^5$-Farkas duals and $52$ feasible patterns closed by $1{,}184$ exact $u$-refutations over all integers $\Delta^5 u \in \Z$), certifying $C_9 < 8.351681 < 8.362285$.
+
+\subsubsection*{Lengths $k = 10, 11, 12, 13$ (Zero-Loss Paired Modular Translation, $\epsilon = 1$)}
+Starting from Lewis's certified 1D Stage-3 $m=8$ Howell set $X_8 = \bigcup_{p=0}^7 (p/8 + [0, U_z[p])/8)$ of density $\rho_z$~\cite{Lewis2026}, we widen selected residue intervals to $X_8'$ of strictly larger density $\rho' > \rho_z$ and define
+\[
+  \Omega_k \;=\; \bigl\{(t, u) \in [0,1)^2 : t \in X_8',\; u \in X_8 + \mathrm{sh}(\{8 t\})/16 \pmod{1}\bigr\},
+\]
+where $\mathrm{sh} : [0,1/9) \to \{0,1\}$ is a 3-band piecewise-constant indicator equal to $1$ on the bumped region. Clearly $\operatorname{area}(\Omega_k) = \rho_z \rho' > \rho_z^2$ (zero loss on $u$). Under the forbidden sign on $\{8t\}$, any surviving word among the $512$ Howell words over $\Z/8\Z$ must enter a bumped band at some index $i^*$, triggering $\Delta^5$-Farkas band trapping into a finite set of shift patterns $\mathrm{sh}$, every one of which is refuted for $\{8u\} \in [\mathrm{sh}_i/2, \mathrm{sh}_i/2 + 1/9)$ over \emph{all} integer $\Delta^5(\{8u\}) \in \Z$ by exact $z$-trees in \code{Rankin60.Tier4K10to13Paired}. Case~B of Lemma~\ref{lem:m16} then applies with $M=16$, strictly beating \code{ZachL111} at all four lengths $k=10,11,12,13$.
+
+\subsection{Track C3--C5 and Complete 37-Row Certified Table}
+Track~C further certifies inside the Lean~4 kernel: all eight Stage-3 $D=4, m=3$ unequal-interval lifts at $k=14,\dots,21$ ($11{,}664$ words, composed with Lewis's exact unchanged Stages~1, 2, 4, $\gamma$ from \code{coefficients.py}); $k=26$ ($12$ \code{D8_MIXED} duals at cap $1623/100000$ + exhaustive $177{,}147$-word $m=27$ Howell lift, $\rho_8 = 1{,}352{,}611{,}429/109{,}350{,}000{,}000 > 1/81$); $k=27$ (shifted-endpoint $m=3$ lift across $2{,}187$ pairs + separating half-space theorem for $\Phi_2 \Delta^9$, $\rho_8 = 8/625$); and all five Tier-6 Stage-2 lifts at $k=44,48,52,56$ ($m=7$, $14{,}406$ words each) and $k=62$ ($m=3$, $324$ words), certifying all $21$ Tier-6 lengths $k=44,\dots,64$. Table~\ref{tab:rankin37} summarizes the $37$ newly certified lengths (joining Campaign~\code{v59}'s $23$ lengths and Track~A's $k=3,4$ for a $62/62$ sweep).
+
+\begin{table}[htb]
+\centering
+\caption{Complete 37-length pure-kernel certification over Lewis's benchmark (\texttt{Rankin60.MasterSweep60}).}\label{tab:rankin37}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}rccrl@{\hspace{12pt}}rccrl@{}}
+\toprule
+$k$ & Tier & v65 Cert $C_k$ & Lewis $C_k$ & Method & $k$ & Tier & v65 Cert $C_k$ & Lewis $C_k$ & Method \\
+\midrule
+8  & T3 & $<3.287255^*$ & $3.287255^*$ & $+78$ OOM ($>10^{-35}$) & 46 & T6 & 16.814129 & 16.814191 & S2 $m{=}7$ \\
+9  & T4 & \textbf{8.351681} & 8.362285 & 3-Strip Paired Quartic & 47 & T6 & 16.814129 & 16.814191 & S2 $m{=}7$ \\
+10 & T4 & \textbf{7.962758} & 7.965585 & Zero-Loss Paired Mod & 48 & T6 & 16.619304 & 16.619346 & S2 $m{=}7$ \\
+11 & T4 & \textbf{7.461739} & 7.464281 & Zero-Loss Paired Mod & 49 & T6 & 16.619304 & 16.619346 & S2 $m{=}7$ \\
+12 & T4 & \textbf{7.399251} & 7.400470 & Zero-Loss Paired Mod & 50 & T6 & 15.955597 & 15.955637 & S2 $m{=}7$ \\
+13 & T4 & \textbf{6.678388} & 6.679483 & Zero-Loss Paired Mod & 51 & T6 & 15.928224 & 15.928263 & S2 $m{=}7$ \\
+14 & T4 & 6.036792 & 6.036812 & S3 $D_4, m{=}3$ & 52 & T6 & 15.913899 & 15.913909 & S2 $m{=}7$ \\
+15 & T4 & 5.594092 & 5.594619 & S3 $D_4, m{=}3$ & 53 & T6 & 15.604547 & 15.604557 & S2 $m{=}7$ \\
+16 & T4 & 5.333602 & 5.334066 & S3 $D_4, m{=}3$ & 54 & T6 & 15.589114 & 15.589124 & S2 $m{=}7$ \\
+17 & T5 & 12.583534 & 12.584409 & S3 $D_4, m{=}3$ & 55 & T6 & 15.589114 & 15.589124 & S2 $m{=}7$ \\
+18 & T5 & 12.426041 & 12.456994 & S3 $D_4, m{=}3$ & 56 & T6 & 15.578852 & 15.578854 & S2 $m{=}7$ \\
+19 & T5 & 12.094252 & 12.109147 & S3 $D_4, m{=}3$ & 57 & T6 & 15.307674 & 15.307676 & S2 $m{=}7$ \\
+20 & T5 & 12.046234 & 12.056545 & S3 $D_4, m{=}3$ & 58 & T6 & 14.931591 & 14.931593 & S2 $m{=}7$ \\
+21 & T5 & 11.778960 & 11.781818 & S3 $D_4, m{=}3$ & 59 & T6 & 14.931591 & 14.931593 & S2 $m{=}7$ \\
+26 & T5 & 9.642165 & 9.643014 & S4 $m{=}27$ Howell & 60 & T6 & 14.928881 & 14.928883 & S2 $m{=}7$ \\
+27 & T5 & 9.474212 & 9.489872 & S4 Shifted $m{=}3$ & 61 & T6 & 14.928881 & 14.928883 & S2 $m{=}7$ \\
+44 & T6 & 17.519993 & 17.520059 & S2 $m{=}7$ & 62 & T6 & 14.816501 & 14.816801 & S2 $m{=}3$ \\
+45 & T6 & 17.519993 & 17.520059 & S2 $m{=}7$ & 63 & T6 & 14.696506 & 14.696804 & S2 $m{=}3$ \\
+   &    &          &          &            & 64 & T6 & 14.373045 & 14.373336 & S2 $m{=}3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\FloatBarrier
+
+\section{Track D: Zero-Mathlib Core Suite (\texorpdfstring{\texttt{CampaignV65}}{CampaignV65})}\label{sec:core}
+
+The five standalone modules of \code{CampaignV65/} ($12{,}167$ lines, $327$ public theorems, $58$ crown theorems axiom-audited) establish unconditional pure-kernel results across four mathematical pillars:
+
+\begin{enumerate}
+  \item \textbf{Paley--S\'ark\"ozy Extremals, Corners, Erd\H{o}s~\#160, and Affine Caps}\\ (\code{PaleySarkozyAndExtremals.lean}, 74 theorems):
+  Universal exact square-difference-free thresholds $r_{\mathrm{sq}}(\Z/p\Z) = \alpha(P_p)$ for all $18$ consecutive Paley primes $p \equiv 1 \pmod 4$ with $p \le 173$ ($8$ new beyond \code{v59}: $97 \to 6, 101 \to 5, 109 \to 6, 113 \to 7, 137 \to 7, 149 \to 7, 157 \to 7, 173 \to 8$); universal exact 2D corners $c_2(\Z/6\Z) = 15$; pure-kernel exact Erd\H{o}s~\#160 chromatic thresholds $h(22) = 4$, $h(23) = 5$, and $h(35) \le 5$; all-odd-prime elliptic-paraboloid $\mathrm{AG}(3,p)$ $p^2$-caps ($p=7 \Rightarrow 49$, $p=11 \Rightarrow 121$, $p=13 \Rightarrow 169$); and a 28-point proper 4-AP-free witness in $(\Z/8\Z)^2$.
+
+  \item \textbf{All-Odd-Prime Ellenberg--Gijswijt, Composite Torsion, and Heisenberg Groups} (\code{CompositeTorsionAndHeisenberg.lean}, 70 theorems):
+  From-scratch Fermat's Little Theorem, slice-rank diagonal bound, all-odd-prime Ellenberg--Gijswijt inequality $5^n |A|^3 \le 27 \cdot 4^n \cdot p^{3n}$, unconditional all-$m$/all-odd-prime exponential decay on $(\Z/(mp)\Z)^n$, $(\Z/2p\Z)^n$ CRT proper $k$-AP fiber reduction, universal $(\Z/(pq)\Z)^n$ product transfer, general-prime non-abelian $\mathrm{Heis}_3(\F_p)$ commutator and center-coset fiber bound, and pure-kernel exact bounds $25 \le r_3(\mathrm{Heis}_3(\F_5)) \le 50$.
+
+  \item \textbf{Quantitative 2D Corners, $U^3(\F_2^n)$ Phase-Graph Energy, and All-$s$ Gowers Tower} (\code{QuantitativeCornersAndU3Inverse.lean}, 82 theorems):
+  $\F_2^n$ Walsh orthogonality, Parseval, $U^2$ hyperplane density increment, Bogolyubov--Ruzsa $4A$ subspace theorem; unconditional 2D corners on $\F_2^n \times \F_2^n$ ($2|A| \le 4^n$, exact $c_2(\F_2^1)=2$, $c_2(\F_2^2)=8$, $|A|^9 \le 16 N^6 \cdot \square(A)$, rectangle discrepancy); sharp constant-1 $U^3(\F_2^n)$ phase-graph energy $(G_3)^3 \le N^9 \cdot E_{\mathrm{graph}}$, derivative-cocycle symmetric bilinear theorem, all-even-dimension bent quadratic $U^2$-vs-$U^3$ separation; and all-$s$ Gowers monotonicity and degree-$<s$ polynomial-phase invariance.
+
+  \item \textbf{Positional Games, Ghost Windows, Saturation, ILP Binary Optimality, and Divisor Covers} (\code{GamePotentialAndSplitMetrics.lean}, 101 theorems):
+  Unconditional \textbf{Erd\H{o}s--Selfridge Potential Theorem} (both Breaker-first and Maker-first forms, exact $2^k$ tightness, and pairing theorem --- formally certifying the pruning engine behind \code{MB5} / \code{check31.cpp}); all-layer Rankin ghost windows $[3,16]$, $[3,64]$, and $[3,4096]$ (Kelley--Meka scale); double-counting saturation lower bound plus pure-kernel exact $s_3(12) = 4$ and $s_4(12) = 7$; Cameron--Erd\H{o}s $2|A| \le N+1$ and Lee--Yang sharp zero-free disk tightness; unconditional pure-kernel proof of \textbf{Goutam Pal's 3-AP ILP Binary Optimality Theorem}~\cite{Pal2026} for \emph{all} $n \ge 9$ paired with exact $n=8$ sharpness and cyclic SA-1 duals; and universal primorial $(Q-1)/Q$ divisor covers with sharp bounded-difference periodic lifts.
+\end{enumerate}
+
+\section{Verification Architecture and AI-Assistance Disclosure}\label{sec:verify}
+
+All $42$ Lean files across \code{Tower4c}, \code{CondCols}, \code{Rankin60}, \code{CampaignV65}, and \code{VerifyAxioms.lean} build under \code{leanprover/lean4:v4.36.0} with \code{autoImplicit = false} and \code{warningAsError = true}, yielding zero warnings, zero \code{sorry}, zero \code{admit}, zero \code{native_decide}, and $101/101$ crown theorems depending exclusively on subsets of \code{[propext, Classical.choice, Quot.sound]}. Every library passes standalone kernel re-checking via \code{lake env leanchecker --fresh}, alongside four independent zero-float Python~3 oracles orchestrated by \code{scripts/verify_v65.py} (including live \code{sorry}-tamper rejection and $29$ adversarial negative controls) and Ubuntu GitHub Actions CI.
+
+\subsection*{AI-Assistance Disclosure}
+Large language models (including Google Gemini / Antigravity agentic tooling) assisted with certificate search, Python oracle engineering, Lean~4 proof drafting, and LaTeX typesetting. Every mathematical deduction, exact rational bound, and formal theorem was independently checked by the Lean~4.36.0 kernel, \code{leanchecker --fresh}, and standalone zero-float Python verification scripts under the author's direction and responsibility.
+
+\begin{thebibliography}{10}
+\raggedright
+
+\bibitem{Behrend1946}
+F.~A.~Behrend, \emph{On sets of integers which contain no three terms in arithmetical progression}, Proc.\ Natl.\ Acad.\ Sci.\ USA \textbf{32} (1946), 331--332.
+
+\bibitem{BloomSisask2023}
+T.~F.~Bloom and O.~Sisask, \emph{An improvement to the Kelley--Meka bounds on three-term arithmetic progressions}, arXiv:2309.02353 (2023).
+
+\bibitem{DonahueV59}
+A.~S.~Donahue, \emph{Erd\H{o}s Problem \#142 Battlespace Campaign v59.0 (and Companion Campaigns v57--v64)}, 0thernes Research Archive, \url{https://github.com/0thernes/0thernes-research-archive} (2026).
+
+\bibitem{Elkin2011}
+M.~Elkin, \emph{An improved construction of progression-free sets}, Israel J.\ Math.\ \textbf{184} (2011), 93--128.
+
+\bibitem{GreenTao2017}
+B.~Green and T.~Tao, \emph{New bounds for Szemer\'edi's theorem, III: A polylogarithmic bound for $r_4(N)$}, Mathematika \textbf{63} (2017), 944--1040.
+
+\bibitem{GreenWolf2010}
+B.~Green and J.~Wolf, \emph{A note on Elkin's improvement of Behrend's construction}, in \emph{Additive Number Theory}, Springer (2010), 141--144.
+
+\bibitem{KelleyMeka2023}
+Z.~Kelley and R.~Meka, \emph{Strong bounds for 3-progressions}, Proc.\ 64th IEEE FOCS (2023), 933--973.
+
+\bibitem{LengSahSawhney2024}
+J.~Leng, A.~Sah, and M.~Sawhney, \emph{Improved bounds for Szemer\'edi's theorem}, arXiv:2402.17995 (2024).
+
+\bibitem{Lewis2026}
+Z.~J.~Lewis, \emph{Progression-free sets: two-regime-tower, tower-interpolation, conditional-columns, symmetric-quadratic-lift, paired-quadratic-lifts, tier-four-lifts, higher-k-lifts, and tier-six-lifts}, \url{https://github.com/ZachL111/erdos-142} (December 2026).
+
+\bibitem{OBryant2011}
+K.~O'Bryant, \emph{Sets of integers that do not contain long arithmetic progressions}, Electron.\ J.\ Combin.\ \textbf{18} (2011), \#P59.
+
+\bibitem{Pal2026}
+G.~Pal, \emph{Binary optimality of the 3-AP integer linear program}, arXiv:2612.30629v1 (18 December 2026).
+
+\bibitem{Pokulevskii2026}
+D.~Pokulevskii, \emph{Subpolynomial upper bound for Erd\H{o}s Problem \#160}, Palomar Registry \code{PALOMAR-2026-12-18-000083} (18 December 2026).
+
+\bibitem{Rankin1961}
+R.~A.~Rankin, \emph{Sets of integers containing not more than a given number of terms in arithmetical progression}, Proc.\ Roy.\ Soc.\ Edinburgh Sect.\ A \textbf{65} (1961), 332--344.
+
+\end{thebibliography}
+
+\end{document}

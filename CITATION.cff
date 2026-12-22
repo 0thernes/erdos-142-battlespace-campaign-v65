@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+title: "Erdős Problem #142 — Battlespace Campaign v65.0: Complete 62/62 Rankin Sweep (k = 3..64), Behrend 4c & M01 Conditional-Columns World Records, and Zero-Mathlib Lean 4.36.0 Foundations"
+message: "If you use this formalization, certificate suite, or monograph, please cite it using the metadata below."
+type: software
+version: "1.0.0"
+date-released: "2026-12-22"
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/erdos-142-battlespace-campaign-v65"
+url: "https://github.com/0thernes/erdos-142-battlespace-campaign-v65"
+authors:
+  - family-names: Donahue
+    given-names: "Alexander Stephen"
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    email: "0_0@0thernes.art"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+keywords:
+  - "Erdos Problem 142"
+  - "arithmetic progressions"
+  - "Rankin construction"
+  - "Behrend construction"
+  - "Lean 4"
+  - "formal verification"
+  - "additive combinatorics"
+  - "Gowers uniformity"
+  - "Erdos-Selfridge potential"

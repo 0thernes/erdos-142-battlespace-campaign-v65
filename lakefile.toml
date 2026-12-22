@@ -1,0 +1,22 @@
+name = "erdos_142_battlespace_campaign_v65"
+version = "1.0.0"
+defaultTargets = ["CampaignV65", "Rankin60", "Tower4c", "CondCols", "VerifyAxioms"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+
+[[lean_lib]]
+name = "CampaignV65"
+
+[[lean_lib]]
+name = "Rankin60"
+
+[[lean_lib]]
+name = "Tower4c"
+
+[[lean_lib]]
+name = "CondCols"
+
+[[lean_lib]]
+name = "VerifyAxioms"

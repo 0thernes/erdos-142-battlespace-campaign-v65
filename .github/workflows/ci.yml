@@ -1,0 +1,57 @@
+name: Lean 4.36.0 Zero-Mathlib & Zero-Float CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify-oracles-core-tower4c-condcols:
+    name: Oracles + Tower4c + CondCols + CampaignV65 (leanchecker --fresh)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          $HOME/.elan/bin/elan toolchain install "$(cat lean-toolchain)"
+
+      - name: Verify SHA-256 manifest
+        run: |
+          sha256sum --strict -c CHECKSUMS.sha256
+
+      - name: Fetch pinned upstream two-regime-tower verifier (SHA-256 verified, non-vendored)
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/ZachL111/erdos-142/98fc98548185f391bccb8c0db36ca92de371645b/two-regime-tower/verify.py -o /tmp/two_regime_verify.py
+          echo "84c664f225da18904e753b2914ee212a08296e7578703f9590d191aa2f1b8d9b  /tmp/two_regime_verify.py" | sha256sum -c -
+
+      - name: Verify all 4 Python oracles + CondCols/Tower4c/CampaignV65 build + leanchecker --fresh + tamper check
+        run: |
+          python3 -I -B scripts/verify_v65.py --with-lean --skip-rankin-build --leanchecker-libs CondCols,CampaignV65,Tower4c --source-4c /tmp/two_regime_verify.py
+
+  verify-rankin60-and-101-axioms:
+    name: Rankin60 (62/62 Sweep) + Full 101-Crown VerifyAxioms + leanchecker --fresh
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan & Lean 4.36.0 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+          $HOME/.elan/bin/elan toolchain install "$(cat lean-toolchain)"
+
+      - name: Verify SHA-256 manifest
+        run: |
+          sha256sum --strict -c CHECKSUMS.sha256
+
+      - name: Build all 4 libraries + VerifyAxioms (101 crowns) + leanchecker --fresh Rankin60 + tamper check
+        run: |
+          python3 -I -B scripts/verify_v65.py --with-lean --leanchecker-libs Rankin60

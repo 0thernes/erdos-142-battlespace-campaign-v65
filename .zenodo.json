@@ -1,0 +1,22 @@
+{
+  "title": "Erdős Problem #142 — Battlespace Campaign v65.0: Complete 62/62 Rankin Sweep (k = 3..64), Behrend 4c & M01 Conditional-Columns World Records, and Zero-Mathlib Lean 4.36.0 Foundations",
+  "upload_type": "software",
+  "description": "Standalone zero-Mathlib Lean 4.36.0 formalization (42 files, 101 axiom-audited crown declarations, leanchecker --fresh exit 0), zero-float exact rational verification oracles, and AMS-LaTeX monograph closing the final five higher-k Rankin lengths k = 9..13 (completing a 62/62 = 100% sweep for k = 3..64), establishing new world records on Behrend Tao 4c (C_4c < 2.505331884269847), M01 conditional-columns LP (200000/742163), and k = 8 (+78 orders of magnitude over Lewis), and certifying 327 additive-combinatorial, game-theoretic, ILP, torsion, and extremal theorems. Erdős Problem #142 remains open.",
+  "creators": [
+    {
+      "name": "Donahue, Alexander Stephen",
+      "affiliation": "Independent Researcher, Spokane, WA, USA",
+      "orcid": "0009-0006-8168-9648"
+    }
+  ],
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "keywords": [
+    "Erdos Problem 142",
+    "Rankin lower bounds",
+    "Behrend construction",
+    "Lean 4",
+    "zero-Mathlib formal verification",
+    "additive combinatorics"
+  ]
+}

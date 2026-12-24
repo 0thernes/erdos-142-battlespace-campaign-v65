@@ -63,12 +63,35 @@ expression sqrt(8 ln(1/μ)). This addendum is the correction to the immutable
 v1.0.0 monograph, source and release artefacts, which are retained for
 reproducibility.
 
-Also, the original introductory description of Erdős Problem #142 as asking
-for an asymptotic formula for r_k(N) is not its precise formulation:
-[Erdős Problem #142](https://www.erdosproblems.com/142) asks whether a set of
-positive integers with divergent sum of reciprocals must contain arbitrarily
-long arithmetic progressions. Finite extremal function estimates are related
-research but neither this addendum nor its original paper solves that problem.
+### Further mathematical corrections (24 December 2026)
+
+The frozen paper, Section 2 (source line 81), contains an extra factor of
+ln(2) under the square root in the natural-log conversion. For any
+0 < μ < 1, put B = sqrt(8 log2(1/μ)). Then
+
+    2^(-B sqrt(log2 N)) = exp(-B sqrt(ln 2) sqrt(ln N)),
+    B_nat = B sqrt(ln 2) = sqrt(8 ln(1/μ)).
+
+The numerical natural-log enclosure already uses the correct expression.
+This is a typographical formula correction, not a change to the certificate,
+numerical enclosure, or unknown extremal constant.
+
+A previous version of this addendum incorrectly substituted Erdős Problem #3
+for #142. The frozen monograph's definition of #142 was correct: determine
+an asymptotic formula f_k(N) for the extremal function r_k(N), such that
+r_k(N)/f_k(N) tends to 1. See the
+[formal statement](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/142.lean).
+The divergent reciprocal-sum question is the distinct
+[Problem #3](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/3.lean).
+Known nontrivial asymptotic upper bounds for r_k exist; the unresolved
+asymptotic formula and improvements are not the nonexistence of upper bounds.
+
+The stronger v65 numerical claim must not be read as an unconditional formal
+proof of the extremal constant itself. A finite row certificate establishes a
+numerical residual inequality. The actual continuous operator domination,
+volume growth, and integer transfer must be connected at the same rate.
+The Lean code and archived paper are unmodified; the new statement is part
+of this dated erratum.
 
 ## Reproducible evidence
 

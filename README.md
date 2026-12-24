@@ -41,7 +41,7 @@ including correspondence with the conservative integer Lean rows. The new
 Lean supplement checks the exact logarithm arithmetic and 256-bin binding
 slice; the full new-rate Lean sweep and continuum transfer are not claimed.
 See [the addendum and erratum](RATE_ADVANCE.md). The version-1.0.0 tag and
-frozen monograph remain unchanged; this correction applies to their wording.
+frozen monograph remain unchanged; this correction applies to their wording. The addendum also corrects the natural-log conversion in Section 2 and distinguishes Erdős #142 from #3.
 
 ## Honest Open-Problem Boundaries
 
@@ -51,7 +51,7 @@ This repository **does NOT solve** Erdős Problem #142 (\$10,000), does **NOT** 
 
 ## Repository Structure
 
-- `Tower4c.lean`, `Tower4c/` (15 modules) — Track A: Behrend `4c` world record (`C_4c < 2.505331884269847`).
+- `Tower4c.lean`, `Tower4c/` (15 modules) — Track A: fixed-profile Behrend `4c` finite certificate (conditional coefficient `< 2.505331884269847` given the continuum transfer).
 - `CondCols.lean`, `CondCols/` (3 modules) — Track B: `M01` conditional-columns LP record (`200000/742163`).
 - `Rankin60.lean`, `Rankin60/` (16 modules) — Track C: Complete 37/37 remaining higher-$k$ Rankin sweep (`k = 8, 9..21, 26..27, 44..64`).
 - `CampaignV65.lean`, `CampaignV65/` (5 modules) — Track D: 327 pure-kernel additive-combinatorial, game-theoretic, ILP, Gowers, torsion, and extremal theorems.

@@ -3,7 +3,8 @@
 This audit verifies that every formal Lean `4.36.0` theorem in `VerifyAxioms.lean` matches the literal mathematical statement asserted in `README.md`, `CLAIMS.md`, and `paper/main.tex`, with zero vacuous hypotheses, zero hidden section variables, zero `sorry`, zero `native_decide`, and zero custom axioms.
 
 1. **`Tower4c.all_4c_checks_proved` (`Tower4c.lean`):**
-   - Literally checks `RATE = 12288`, `COUNT = 16384`, `MU = 362824080073/625000000000`, all scalar constants, 24-term `atanh` enclosure `C_4c ∈ (2.505331884269846, 2.505331884269847)` and `C_nat ∈ (2.085825612729264, 2.085825612729265)`, SumTree heights, and all 8 × 4,096 = 32,768 bin inequalities via `decide +kernel`.
+   - Literally checks `RATE = 12288`, `COUNT = 16384`, `MU = 362824080073/625000000000`, all scalar constants, 24-term `atanh` enclosure `sqrt(8 log2(1/μ)) ∈ (2.505331884269846, 2.505331884269847)` and `sqrt(8 ln(1/μ)) ∈ (2.085825612729264, 2.085825612729265)`, SumTree heights, and all 8 × 4,096 = 32,768 bin inequalities via `decide +kernel`.
+   - The December 24 supplement checks the same fixed data at a slightly higher rate independently in Python, with Lean checking the derived numerical conversion and binding slice only. Neither certificate proves a two-sided interval on the unknown mathematical constant; see [RATE_ADVANCE.md](RATE_ADVANCE.md).
 2. **`CondCols.all_m01_gains_proved` (`CondCols.lean`):**
    - Literally checks `A = 342163/200000`, `1/(2 + A) = 200000/742163 > 10000/37109`, all 167 high knot inequalities, and all 83 labels (4,228 low knot inequalities) via `decide +kernel`.
 3. **`Rankin60.MasterSweep60.all_37_remaining_lengths_strictly_beat_lewis` (`Rankin60/MasterSweep60.lean`):**

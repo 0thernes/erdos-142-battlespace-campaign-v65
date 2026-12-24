@@ -19,7 +19,7 @@ framework of Zachary J. Lewis, applying strictly sound exact-rational refinement
 
 Certifies:
     MU   = 5805185281168 / 10^13 = 0.5805185281168
-    C_4c < 2.505331884269845  (strictly beats ZachL111 2.505331884336507 & Don2026-4c4 2.505331884734)
+    C_4c <= sqrt(8 log2(1/MU)) < 2.505331884269847 (subject to cited transfer; strictly beats ZachL111 2.505331884336507 & Don2026-4c4 2.505331884734)
 
 Uses ONLY Python 3.11+ standard library and exact fractions.Fraction (zero floats).
 """
@@ -392,8 +392,8 @@ def conversions():
     cnat_sq_lo, cnat_sq_hi = 8 * lo, 8 * hi
     cnat_lo_15 = 2085825612729264
     require(Q(cnat_lo_15, 10**15)**2 < cnat_sq_lo < cnat_sq_hi < Q(cnat_lo_15 + 1, 10**15)**2, 'natural C_nat conversion')
-    print(f'C_4c  lies strictly in ({c4c_lo_15}e-15, {c4c_lo_15+1}e-15) < 2.505331884336507 (ZachL111) < 2.505331884734 (Don2026-4c4)')
-    print(f'C_nat lies strictly in ({cnat_lo_15}e-15, {cnat_lo_15+1}e-15)')
+    print(f'sqrt(8 log2(1/MU)) lies strictly in ({c4c_lo_15}e-15, {c4c_lo_15+1}e-15) < 2.505331884336507 (ZachL111) < 2.505331884734 (Don2026-4c4)')
+    print(f'sqrt(8 ln(1/MU)) lies strictly in ({cnat_lo_15}e-15, {cnat_lo_15+1}e-15)')
     return c4c_lo_15, cnat_lo_15
 
 
